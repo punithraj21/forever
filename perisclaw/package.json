@@ -7,7 +7,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
     "@whiskeysockets/baileys": "^7.0.0-rc14",
     "pino": "^10.4.0"
   },

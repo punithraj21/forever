@@ -1,7 +1,28 @@
-import Anthropic from "@anthropic-ai/sdk";
+const MODEL = process.env.OPENROUTER_MODEL ?? "anthropic/claude-sonnet-4.5";
 
-const client = new Anthropic();
-const MODEL = process.env.CLAUDE_MODEL ?? "claude-opus-5-5";
+/** One OpenRouter chat-completions call (OpenAI-compatible). */
+async function chat(prompt: string, jsonSchema?: object): Promise<string> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new Error("Set OPENROUTER_API_KEY");
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 4000,
+      messages: [{ role: "user", content: prompt }],
+      ...(jsonSchema && {
+        response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema: jsonSchema } },
+      }),
+    }),
+  });
+  if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return data.choices?.[0]?.message?.content ?? "";
+}
+
+/** Models may wrap JSON in prose or code fences; take the outermost object. */
+const parseJson = (t: string) => JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1));
 
 export type Extracted = {
   direction: "i_owe" | "owed_to_me";
@@ -60,30 +81,20 @@ ${opts.open.map((c) => `#${c.id} ${c.direction} (${c.who}): ${c.what}`).join("\n
 
 Return:
 - commitments: concrete promises/requests made in the NEW messages. i_owe = ME must do something; owed_to_me = someone else promised ME. Skip pleasantries and vague talk. "due" is an ISO date if stated or implied, else null. source_index = index into the NEW messages.
-- completed_ids: ids of open commitments the new messages show are now done.`;
+- completed_ids: ids of open commitments the new messages show are now done.
+Reply with JSON only.`;
 
-  const res = await client.messages.create({
-    model: MODEL,
-    max_tokens: 4000,
-    output_config: { effort: "low", format: { type: "json_schema", schema } },
-    messages: [{ role: "user", content: prompt }],
-  });
-  if (res.stop_reason === "refusal") return { commitments: [], completed_ids: [] };
-  const text = res.content.find((b) => b.type === "text");
-  return text && text.type === "text" ? JSON.parse(text.text) : { commitments: [], completed_ids: [] };
+  try {
+    return parseJson(await chat(prompt, schema));
+  } catch (e) {
+    if (e instanceof SyntaxError) return { commitments: [], completed_ids: [] };
+    throw e;
+  }
 }
 
 export async function brief(items: { direction: string; who: string | null; what: string; due: string | null; chat_name: string | null }[]) {
   if (!items.length) return "Nothing open. You're all clear. ✅";
-  const res = await client.messages.create({
-    model: MODEL,
-    max_tokens: 2000,
-    output_config: { effort: "low" },
-    messages: [{
-      role: "user",
-      content: `Write a short WhatsApp-friendly morning brief (plain text, no markdown headers) from these open commitments. Today is ${new Date().toISOString().slice(0, 10)}. Put overdue/due-soon first, split into "You owe" and "Owed to you".\n${JSON.stringify(items)}`,
-    }],
-  });
-  const t = res.content.find((b) => b.type === "text");
-  return t && t.type === "text" ? t.text : "";
+  return chat(
+    `Write a short WhatsApp-friendly morning brief (plain text, no markdown headers) from these open commitments. Today is ${new Date().toISOString().slice(0, 10)}. Put overdue/due-soon first, split into "You owe" and "Owed to you".\n${JSON.stringify(items)}`,
+  );
 }
