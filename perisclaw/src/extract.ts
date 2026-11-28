@@ -1,21 +1,27 @@
-const MODEL = process.env.OPENROUTER_MODEL ?? "anthropic/claude-sonnet-4.5";
+// Free models (":free"), tried in order via OpenRouter's native fallback. The free list changes -
+// see https://openrouter.ai/models?q=free and override with OPENROUTER_MODELS (comma-separated).
+const MODELS = (process.env.OPENROUTER_MODELS ??
+  "google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,baidu/ernie-5.5-flash-preview:free")
+  .split(",").map((m) => m.trim()).filter(Boolean);
 
 /** One OpenRouter chat-completions call (OpenAI-compatible). */
-async function chat(prompt: string, jsonSchema?: object): Promise<string> {
+async function chat(prompt: string, json = false): Promise<string> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error("Set OPENROUTER_API_KEY");
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 4000,
-      messages: [{ role: "user", content: prompt }],
-      ...(jsonSchema && {
-        response_format: { type: "json_schema", json_schema: { name: "result", strict: true, schema: jsonSchema } },
-      }),
-    }),
+  const body = JSON.stringify({
+    models: MODELS,
+    max_tokens: 4000,
+    messages: [{ role: "user", content: prompt }],
+    ...(json && { response_format: { type: "json_object" } }), // ignored by models that lack it; we also parse defensively
   });
+  let res!: Response;
+  for (let attempt = 0; attempt < 4; attempt++) { // free tiers are rate limited: back off on 429
+    res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body,
+    });
+    if (res.status !== 429) break;
+    await new Promise((r) => setTimeout(r, 5000 * 2 ** attempt));
+  }
   if (!res.ok) throw new Error(`OpenRouter ${res.status}: ${await res.text()}`);
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
   return data.choices?.[0]?.message?.content ?? "";
@@ -85,7 +91,7 @@ Return:
 Reply with JSON only.`;
 
   try {
-    return parseJson(await chat(prompt, schema));
+    return parseJson(await chat(prompt + `\nJSON schema:\n${JSON.stringify(schema)}`, true));
   } catch (e) {
     if (e instanceof SyntaxError) return { commitments: [], completed_ids: [] };
     throw e;
