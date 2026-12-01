@@ -1,13 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 // Host-based defaults (rewrites, so the address bar is unchanged):
-// - wedding.devshark.site defaults to Kannada: "/" serves /kn and "/invite"
-//   serves /kn/invite. English lives at /en and /en/invite there.
+// - wedding.pallavipunith.site defaults to Kannada: "/" serves /kn and
+//   "/invite" serves /kn/invite. English lives at /en and /en/invite there.
 // - pallavipunith.site (+ www) opens the interactive invitation: "/" serves
 //   /invite3 (was /invite until Punith swapped them). /invite, /invite2 and
 //   the countdown home (/en, /kn) are all still reachable there.
-// forever.devshark.site and every other host are untouched.
-const KANNADA_DEFAULT_HOSTS = new Set(["wedding.devshark.site"]);
+// forever.pallavipunith.site and every other host are untouched.
+// (These subdomains moved from devshark.site when that domain expired.)
+const KANNADA_DEFAULT_HOSTS = new Set(["wedding.pallavipunith.site"]);
 const INVITE_DEFAULT_HOSTS = new Set([
   "pallavipunith.site",
   "www.pallavipunith.site",

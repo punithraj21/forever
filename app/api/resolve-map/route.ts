@@ -24,7 +24,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const UA =
-  "forever.devshark.site (personal wedding site; resolves Google Maps share links)";
+  "forever.pallavipunith.site (personal wedding site; resolves Google Maps share links)";
 const TIMEOUT_MS = 8000;
 
 const json = (body: unknown, status = 200) =>

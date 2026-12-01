@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import InvitePage from "@/components/InvitePage";
 
 // Share-ready invitation (English). Kannada at /kn/invite; on
-// wedding.devshark.site /invite opens in Kannada (proxy.ts).
+// wedding.pallavipunith.site /invite opens in Kannada (proxy.ts).
 // Preview card: static public/og-invite-en.jpg (source: app/og/card/en, see that file for how to export).
 
 const OG_IMAGE = "/og-invite-en.jpg";

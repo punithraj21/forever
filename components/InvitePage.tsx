@@ -6,7 +6,7 @@
 // per-event cards and no calendar buttons — Punith removed both), then the
 // venue with a directions link. Share buttons sit below the sheet.
 // Served at /invite (English), /kn/invite (Kannada) and /en/invite; it is the
-// front page of pallavipunith.site, and wedding.devshark.site/invite opens in
+// front page of pallavipunith.site, and wedding.pallavipunith.site/invite opens in
 // Kannada (proxy.ts). Copy lives in lib/inviteCopy.ts, times in lib/calendar.ts.
 
 import { Fragment } from "react";

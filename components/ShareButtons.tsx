@@ -3,7 +3,7 @@
 // Share controls for the invitation page: WhatsApp (wa.me with a prefilled
 // message + this page's URL), the phone's native share sheet when available,
 // and Copy link. Uses the URL the visitor is actually on, so it works the same
-// on forever.devshark.site and wedding.devshark.site.
+// on forever.pallavipunith.site and wedding.pallavipunith.site.
 
 import { useEffect, useState } from "react";
 

@@ -118,7 +118,7 @@ export const COPY = {
   kn: {
     htmlLang: "kn",
     locale: "kn-IN",
-    // "/en", not "/": on wedding.devshark.site "/" serves Kannada (see proxy.ts)
+    // "/en", not "/": on wedding.pallavipunith.site "/" serves Kannada (see proxy.ts)
     switchTo: { label: "Read in English", href: "/en" },
     header: {
       eyebrow: "ಪ್ರೀತಿಯಿಂದ",

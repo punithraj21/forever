@@ -8,13 +8,13 @@
   "preview_urls": false,
   "routes": [
     {
-      "pattern": "forever.devshark.site",
-      "zone_name": "devshark.site",
+      "pattern": "forever.pallavipunith.site",
+      "zone_name": "pallavipunith.site",
       "custom_domain": true
     },
     {
-      "pattern": "wedding.devshark.site",
-      "zone_name": "devshark.site",
+      "pattern": "wedding.pallavipunith.site",
+      "zone_name": "pallavipunith.site",
       "custom_domain": true
     },
     {
